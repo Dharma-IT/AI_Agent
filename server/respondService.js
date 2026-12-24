@@ -1,6 +1,6 @@
 const RESPOND_API_BASE_URL = 'https://api.respond.io'
 
-export async function getRespondContact(contactId) {
+export async function getRespondContact(contactId, signal) {
   if (!contactId) {
     return null
   }
@@ -14,6 +14,7 @@ export async function getRespondContact(contactId) {
   const response = await fetch(
     `${RESPOND_API_BASE_URL}/v2/contact/${encodeURIComponent(`id:${contactId}`)}`,
     {
+      signal,
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -65,7 +66,7 @@ export async function updateRespondContact({ contactId, fields = {} }) {
   return data
 }
 
-export async function sendRespondTextMessage({ contactId, text, channelId }) {
+export async function sendRespondTextMessage({ contactId, text, channelId, signal }) {
   if (!contactId) {
     throw new Error('contactId is required to send a Respond message.')
   }
@@ -95,6 +96,7 @@ export async function sendRespondTextMessage({ contactId, text, channelId }) {
     `${RESPOND_API_BASE_URL}/v2/contact/${encodeURIComponent(`id:${contactId}`)}/message`,
     {
       method: 'POST',
+      signal: signal ?? AbortSignal.timeout(3800),
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',

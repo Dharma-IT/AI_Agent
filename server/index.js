@@ -1,8 +1,11 @@
 import { createServer } from 'node:http'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { loadLocalEnv } from './env.js'
+import { createHolidayResponder } from './holiday.js'
+import { sendRespondTextMessage } from './respondService.js'
 
 loadLocalEnv()
+const respond = createHolidayResponder(sendRespondTextMessage)
 const port = Number(process.env.PORT || process.env.API_PORT || 8787)
 
 createServer(async (request, response) => {
@@ -24,7 +27,15 @@ createServer(async (request, response) => {
       if (size > 1024 * 1024) return reply(413)
       chunks.push(chunk)
     }
-    if (!isValidRespondWebhookRequest(request, Buffer.concat(chunks))) return reply(401)
+    const raw = Buffer.concat(chunks)
+    if (!isValidRespondWebhookRequest(request, raw)) return reply(401)
+    const body = JSON.parse(raw.toString())
+    try {
+      await respond(body)
+    } catch {
+      console.error('Holiday reply failed. Check respond.io credentials and channel availability.')
+      return reply(502)
+    }
     reply(200)
   } catch {
     reply(400)
