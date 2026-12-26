@@ -32,10 +32,10 @@ test('accept Customer Service members or either custom inbox filter', async t =>
 })
 
 const incoming = { event: 'message.received', contact: { id: 42 }, message: { traffic: 'incoming', channelId: 7 } }
-const start = Date.parse('2026-12-24T18:00Z')
-const end = Date.parse('2026-12-26T14:00Z')
+const start = Date.parse('2026-12-26T08:00Z')
+const end = Date.parse('2026-12-28T11:49Z')
 
-test('Eastern closure includes all of 8:59 AM and does not recur', async () => {
+test('Eastern closure starts at 3 AM, ends at 6:49 AM, and does not recur', async () => {
   for (const now of [start - 1, start, end - 1, end, Date.parse('2027-12-25T12:00Z')]) {
     const sent = []
     await createHolidayResponder(async payload => sent.push(payload))(incoming, now)
@@ -43,6 +43,7 @@ test('Eastern closure includes all of 8:59 AM and does not recur', async () => {
     if (sent.length) {
       assert.equal(sent[0].contactId, '42')
       assert.equal(sent[0].channelId, 7)
+      assert.ok(sent[0].text.includes('Regresaremos el 28 de diciembre a las 8:00 a.m.'))
       assert.ok(sent[0].text.includes('https://telehealth.dharmanutritionclinic.com/dharmanutritionclinic/login'))
     }
   }

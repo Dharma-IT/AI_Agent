@@ -1,9 +1,9 @@
 import { inCustomerService } from './inbox.js'
 
-const start = Date.parse('2026-12-24T13:00:00-05:00')
-const end = Date.parse('2026-12-26T09:00:00-05:00')
+const start = Date.parse('2026-12-26T03:00:00-05:00')
+const end = Date.parse('2026-12-28T06:49:00-05:00')
 
-const text = `Hola! Nuestra oficina está cerrada por el momento. Regresaremos el 26 de diciembre a las 9:00 a.m. para atender su solicitud.
+const text = `Hola! Nuestra oficina está cerrada por el momento. Regresaremos el 28 de diciembre a las 8:00 a.m. para atender su solicitud.
 
 🚨 Si se trata de una emergencia, por favor comuníquese con su doctor.
 
