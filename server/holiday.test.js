@@ -71,3 +71,30 @@ test('failed sends can retry', async () => {
   await respond(incoming, start)
   assert.equal(attempts, 2)
 })
+
+test('weekly weekends use fixed EST boundaries in winter and summer', async () => {
+  for (const saturday of ['2027-01-02', '2027-07-03']) {
+    const weekendStart = Date.parse(`${saturday}T15:00:00-05:00`)
+    const weekendEnd = weekendStart + 40 * 3600000
+    for (const now of [weekendStart - 1, weekendStart, weekendStart + 24 * 3600000, weekendEnd - 1, weekendEnd]) {
+      const sent = []
+      await createHolidayResponder(async payload => sent.push(payload))(incoming, now)
+      assert.equal(sent.length, Number(now >= weekendStart && now < weekendEnd))
+      if (sent.length) assert.ok(sent[0].text.includes('Regresaremos el Lunes a las 8:00 a.m. EST'))
+    }
+  }
+})
+
+test('same contact gets one reply per event and again on subsequent weekends', async () => {
+  const sent = []
+  const respond = createHolidayResponder(async payload => sent.push(payload))
+  await respond(incoming, start)
+  const weekendStart = Date.parse('2027-01-02T15:00:00-05:00')
+  await Promise.all([respond(incoming, weekendStart), respond(incoming, weekendStart)])
+  await respond(incoming, weekendStart + 3600000)
+  await respond(incoming, weekendStart + 7 * 86400000)
+  assert.equal(sent.length, 3)
+  assert.ok(sent[0].text.includes('Regresaremos el 2 de enero a las 9:00 a.m.'))
+  assert.ok(sent[1].text.includes('Regresaremos el Lunes a las 8:00 a.m. EST'))
+  assert.equal(sent[1].text, sent[2].text)
+})

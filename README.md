@@ -21,3 +21,9 @@ Deploy with npm start. GET /health checks the listener on PORT or API_PORT (defa
 From Dec 31, 2026 at 1 PM EST through Jan 2, 2027 at 8:59 AM EST (ending at 9 AM exclusive), the first incoming message per contact triggers the Spanish notice in server/holiday.js on the same channel. The notice states that the office returns Jan 2 at 9 AM. The schedule uses server receipt time. No broadcast or backfill runs. Each instance tracks deliveries in RAM until the cutoff. Restarts or multiple instances can cause repeats. Failed sends return 502 to allow retries.
 
 Contacts qualify through Customer Service (team 21225) or the shared CS and CS CUSTOM assignee list in server/inbox.js. Update that list when the saved filters change. Team lookup checks the first 100 workspace users. Unassigned contacts are skipped.
+
+## Recurring weekend auto-reply
+
+Every Saturday at 3 PM EST through Monday at 6:59 AM EST (ending at 7 AM exclusive), qualifying incoming CS messages receive the weekend notice: "Regresaremos el Lunes a las 8:00 a.m. EST". EST is fixed UTC-5 year-round. The emergency instruction and patient portal text are the same as the temporary notice.
+
+The temporary event above remains configured separately and takes priority whenever active. Each contact receives at most one reply per schedule window per running instance, and can receive a new reply the following weekend. Delivery records are kept in RAM; restarts or multiple instances can cause repeats. Expired records are cleared on the next incoming webhook. Replies only occur in response to incoming messages; no scheduled broadcast is sent.
